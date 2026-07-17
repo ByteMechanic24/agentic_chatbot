@@ -1,0 +1,32 @@
+from langchain_groq import ChatGroq
+from langchain_huggingface import HuggingFaceEmbeddings
+from dotenv import load_dotenv
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_community.vectorstores import FAISS
+from langchain_core.tools import tool
+from typing import Annotated, TypedDict
+from langgraph.graph.message import add_messages
+from langchain_core.messages import HumanMessage, AIMessage, BaseMessage, SystemMessage
+from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.graph import StateGraph, START, END
+from typing import TypedDict,  Annotated
+from langchain_groq import ChatGroq
+from dotenv import load_dotenv
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph.message import add_messages
+import sqlite3
+from langchain_tavily import TavilySearch
+import math
+import requests
+import os
+from typing import Any
+from langgraph.types import interrupt, Command
+
+load_dotenv()
+
+#LLM
+llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0.7
+)
