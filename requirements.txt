@@ -1,0 +1,4 @@
+streamlit
+python-dotenv
+langgraph
+langchain-groq
