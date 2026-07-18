@@ -35,3 +35,12 @@ llm = ChatGroq(
 embeddings = HuggingFaceEmbeddings(
     model="BAAI/bge-small-en-v1.5"
 )
+
+def ingest_rag_document(file_path):
+    DB_PATH = "faiss_db"
+    loader = PyPDFLoader(file_path)
+    docs = loader.load()
+    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+    chunks = splitter.split_documents(docs)
+    vector_store = FAISS.from_documents(chunks, embeddings)
+    vector_store.save_local(DB_PATH)
