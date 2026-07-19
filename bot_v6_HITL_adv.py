@@ -56,3 +56,36 @@ def get_retriever():
 
     retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k":4})
 
+    return retriever
+
+#Tools
+
+@tool
+def rag_tool(query: str) -> str:
+    """ Retriever relevant information from the PDF document
+    Use this tool when the user asks factual or conceptual questions.
+    that may be answered using the stored PDF documents.
+    
+    Args:
+        query: The questions or search query used to retriver PDF content.
+    """
+    retriever = get_retriever()
+    documents = retriever.invoke(query)
+
+    if not documents:
+        return "No relevant information was found in the PDF."
+
+    formatted_documents = []
+
+    for index, document in enumerate(documents, start=1):
+        source = document.metadata.get("source", "Unknown source")
+        page = document.metadata.get('page', 'Unknown page')
+
+        formatted_documents.append(
+            f"Document {index}\n"
+            f"Source: {source}\n"
+            f"Page: {page}\n"
+            f"Content: {document.page_content}"
+        )
+    
+    return "\n\n".join(formatted_documents)
