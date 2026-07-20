@@ -89,3 +89,10 @@ def rag_tool(query: str) -> str:
         )
     
     return "\n\n".join(formatted_documents)
+
+
+# search tool
+search_tool = TavilySearch(
+    max_results=5,
+    topic='general',
+    search_depth="advanced"
