@@ -120,3 +120,13 @@ def calculator(expression: str) -> str:
 
     except Exception as e:
         return f"Calculation error: {str(e)}"
+
+@tool
+def get_stock_price(symbol: str) -> dict:
+    """ 
+    Fetch latest stock price for a given symbol (e.g. 'AAPL', 'TSLA')
+    using Alpha Vantage with API key in the URL.
+    """
+    url= f"https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={symbol}&apikey=GYGG6YY0ELBKHD5H"
+    r = requests.get(url)
+    return r.json()
