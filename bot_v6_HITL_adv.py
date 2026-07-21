@@ -130,3 +130,35 @@ def get_stock_price(symbol: str) -> dict:
     url= f"https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={symbol}&apikey=GYGG6YY0ELBKHD5H"
     r = requests.get(url)
     return r.json()
+
+@tool
+def purchase_stock(symbol: str, quantity: int) -> dict:
+    """ Simlulate the purachse of stocks.
+    NOTE: This is a mock implementation :
+    - No real brokerage API is called.
+    - It simply returns a confirmation payload.
+    - It is for representational purposes only.
+
+    HUMAN-IN-THE-LOOP: Before confirming the purchase,this tool will interrupt
+    and wait for a human decision ("yes"/ anything else.)
+    """
+    #This pauses the graph and returns controlto the caller.
+
+    decision = interrupt(f"Approve buying {quantity} shares of {symbol}? (yes/no)")
+
+    if isinstance(decision, str) and decision.lower() == "yes":
+        return {
+        "status" : "success",
+        "message" : f"Purchase order placed for {quantity} shares of {symbol}.",
+        "symbol" : symbol,
+        "quantity" : quantity,
+    }
+
+    else:
+        return {
+        "status" : "failed",
+        "message" : f"Purchase order for {quantity} shares of {symbol} was declined by human.",
+        "symbol" : symbol,
+        "quantity" : quantity,
+    }
+        
