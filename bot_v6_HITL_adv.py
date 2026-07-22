@@ -279,3 +279,13 @@ def get_current_weather(location: str) -> str:
 
     except (KeyError, TypeError, ValueError) as error:
         return f"Unexpected weather API response: {error}"
+
+# Make tool list
+tools = [search_tool, calculator, get_current_weather, get_stock_price, rag_tool, purchase_stock]
+
+# Make the LLM tool-aware
+llm_with_tools = llm.bind_tools(tools)
+
+#State
+class ChatState(TypedDict):
+    messages: Annotated[list[BaseMessage], add_messages]
