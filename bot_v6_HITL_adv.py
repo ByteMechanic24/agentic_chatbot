@@ -289,3 +289,34 @@ llm_with_tools = llm.bind_tools(tools)
 #State
 class ChatState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
+
+# Nodes 1
+def chat_node(state: ChatState):
+    """ LLM node that can answer directly or call an appropriate tool."""
+    system_message= SystemMessage(
+        content=(
+            "You are a helpful Agentic Chatbot with access to several tools.\n\n"
+
+            "Tool usage instructions:\n"
+            "- Use `rag_tool` for questions about the uploaded PDF or document. "
+            "Always retrieve relevant document content before answering PDF-related questions.\n"
+            "- Use `search_tool` for current events, recent information, or information "
+            "that requires an internet search.\n"
+            "- Use `calculator` for mathematical calculations. Do not calculate complex "
+            "expressions manually when the calculator is available.\n"
+            "- Use `get_stock_price` when the user asks for the current price of a stock.\n"
+            "- Use `purchase_stock` when the user wants to purchase a stock.\n"
+            "- Use `get_current_weather` when the user asks about current weather for a location.\n\n"
+
+            "Answer general questions directly when no tool is required. "
+            "Do not invent information from the uploaded document. "
+            "If the user asks about a PDF but no document is available, ask them to upload a PDF. "
+            "After receiving a tool result, provide a clear and helpful final answer."
+        )
+    )
+    #take the user query from the state
+    messages = [system_message, *state["messages"]]
+    #send to llm
+    response = llm_with_tools.invoke(messages)
+    #response store state
+    return {'messages': [response]}
