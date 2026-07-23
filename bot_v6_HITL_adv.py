@@ -320,3 +320,28 @@ def chat_node(state: ChatState):
     response = llm_with_tools.invoke(messages)
     #response store state
     return {'messages': [response]}
+
+
+# Node 2 - tool node
+tool_node = ToolNode(tools)
+
+#Checkpointer
+
+conn = sqlite3.connect(database="chatbot.db", check_same_thread=False)
+checkpoint = SqliteSaver(conn)
+
+
+#graph
+graph = StateGraph(ChatState)
+
+#add nodes
+graph.add_node('chat_node', chat_node)
+graph.add_node('tools', tool_node)
+
+#add edges
+graph.add_edge(START, 'chat_node')
+graph.add_conditional_edges('chat_node', tools_condition)
+graph.add_edge('tools', 'chat_node')
+
+chatbot = graph.compile(checkpointer=checkpoint)
+
