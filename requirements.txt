@@ -1,4 +1,24 @@
+# UI & environment
 streamlit
 python-dotenv
+pydantic>=2.0.0
+requests
+
+# LangGraph & LangChain core
 langgraph
+langgraph-checkpoint-sqlite
+langchain-core
+langchain-community
+langchain-text-splitters
+langsmith
+
+# LLM & embeddings providers
 langchain-groq
+langchain-mistralai
+langchain-huggingface
+sentence-transformers
+
+# Tools & RAG
+langchain-tavily
+faiss-cpu
+pypdf
