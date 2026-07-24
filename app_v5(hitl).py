@@ -32,3 +32,30 @@ def reset_chat():
     # Add the new thread to the conversation list
     add_thread(st.session_state["thread_id"])
 
+
+# Load a previous conversation from the LangGraph checkpointer
+def load_conversation(thread_id):
+
+    # Get the saved state for the selected thread
+    state = chatbot.get_state(
+        config={
+            "configurable": {
+                "thread_id": thread_id
+            }
+        }
+    )
+
+    # Return saved messages
+    # Return an empty list if no messages are available
+    return state.values.get("messages", [])
+
+
+# Build LangGraph config for the active thread
+def get_config(thread_id):
+    return {
+        "configurable": {"thread_id": thread_id},
+        "metadata": {
+            "thread_id": thread_id
+        },
+        "run_name": "chat_trace",
+    }
