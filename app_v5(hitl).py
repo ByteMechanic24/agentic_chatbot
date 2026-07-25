@@ -106,3 +106,29 @@ def stream_chat_response(input_payload, config):
         })
 
     return ai_message
+
+
+# Display the main application title
+st.title("Agentic Chatbot with LangGraph")
+
+
+# Create message_history when the app runs for the first time
+if "message_history" not in st.session_state:
+    st.session_state["message_history"] = []
+
+
+# Create a thread ID when the app runs for the first time
+if "thread_id" not in st.session_state:
+    st.session_state["thread_id"] = generate_thread_id()
+
+
+# Create a list for storing all conversation thread IDs
+if "chat_threads" not in st.session_state:
+    st.session_state["chat_threads"] = get_all_threads()
+
+# Track the currently indexed PDF so Streamlit reruns do not re-embed it
+if "ingested_file" not in st.session_state:
+    st.session_state["ingested_file"] = None
+
+
+# Add the current thread to the conversation list
