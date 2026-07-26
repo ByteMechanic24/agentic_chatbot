@@ -132,3 +132,39 @@ if "ingested_file" not in st.session_state:
 
 
 # Add the current thread to the conversation list
+add_thread(st.session_state["thread_id"])
+
+
+# ========================= Sidebar PDF upload =========================
+
+st.sidebar.title("Document Upload")
+uploaded_file = st.sidebar.file_uploader(
+    "Upload a PDF document",
+    type=["pdf"],
+    help="Upload a PDF to index it for RAG question answering.",
+)
+
+if uploaded_file is not None:
+    file_signature = (uploaded_file.name, uploaded_file.size)
+    if st.session_state["ingested_file"] != file_signature:
+        with st.sidebar.status(f"Indexing `{uploaded_file.name}`...", expanded=True) as status:
+            tmp_path = None
+            try:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+                    tmp_file.write(uploaded_file.getvalue())
+                    tmp_path = tmp_file.name
+                ingest_rag_document(tmp_path)
+                st.session_state["ingested_file"] = file_signature
+                status.update(label=f"Indexed `{uploaded_file.name}`", state="complete", expanded=False)
+            except Exception as exc:
+                status.update(label=f"Failed to index `{uploaded_file.name}`", state="error", expanded=True)
+                st.sidebar.error(f"Ingestion error: {exc}")
+            finally:
+                if tmp_path and os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+    else:
+        st.sidebar.success(f"Active PDF: {uploaded_file.name}")
+else:
+    st.session_state["ingested_file"] = None
+
+st.sidebar.divider()
