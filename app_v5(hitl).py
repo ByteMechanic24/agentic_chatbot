@@ -168,3 +168,65 @@ else:
     st.session_state["ingested_file"] = None
 
 st.sidebar.divider()
+
+
+# ========================= Sidebar threading feature =========================
+
+# Display the sidebar title
+st.sidebar.title("My Conversations")
+
+
+# Create a button for starting a new conversation
+if st.sidebar.button("New Chat"):
+
+    # Reset the current chat and create a new thread
+    reset_chat()
+
+    # Rerun the Streamlit app to update the interface
+    st.rerun()
+
+
+# Display all conversation threads in reverse order
+# This shows the newest conversation first
+for thread_id in st.session_state["chat_threads"][::-1]:
+
+    # Create one sidebar button for every conversation
+    if st.sidebar.button(
+        str(thread_id),
+        key=thread_id
+    ):
+
+        # Set the selected thread as the current thread
+        st.session_state["thread_id"] = thread_id
+
+        # Load the messages saved under the selected thread
+        messages = load_conversation(thread_id)
+
+        # Temporary list for converting LangChain messages
+        # into Streamlit's required message format
+        temp_messages = []
+
+        # Loop through all saved messages
+        for message in messages:
+
+            # Check whether the message was sent by the user
+            if isinstance(message, HumanMessage):
+                role = "user"
+
+            # Check whether the message was sent by the AI
+            elif isinstance(message, AIMessage):
+                if not message.content:
+                    continue
+                role = "assistant"
+
+            # Ignore other message types, such as ToolMessage
+            else:
+                continue
+
+            # Convert the LangChain message into a dictionary
+            temp_messages.append({
+                "role": role,
+                "content": message.content
+            })
+
+        # Replace the current UI history with the selected conversation
