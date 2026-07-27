@@ -244,11 +244,51 @@ for message in st.session_state["message_history"]:
     # Create either a user chat bubble or assistant chat bubble
     with st.chat_message(message["role"]):
 
-CONFIG = get_config(st.session_state["thread_id"])
-user_input = st.chat_input("Type here")
+        # Display the message content
+        st.text(message["content"])
 
+
+# Check if the current thread is paused on a Human-in-the-Loop interrupt
+CONFIG = get_config(st.session_state["thread_id"])
+current_state = chatbot.get_state(config=CONFIG)
+pending_interrupts = current_state.interrupts
+
+if pending_interrupts:
+    prompt_text = pending_interrupts[0].value
+    with st.container(border=True):
+        st.warning(f"⏸️ Human approval required: {prompt_text}")
+        col1, col2 = st.columns(2)
+        approve_clicked = col1.button("✅ Approve", key="hitl_approve", use_container_width=True)
+        decline_clicked = col2.button("❌ Decline", key="hitl_decline", use_container_width=True)
+
+    if approve_clicked or decline_clicked:
+        decision = "yes" if approve_clicked else "no"
+        stream_chat_response(Command(resume=decision), CONFIG)
+        st.rerun()
+
+
+# Create the chat input box (disabled while waiting for human approval)
+user_input = st.chat_input(
+    "Approve or decline the pending action above..." if pending_interrupts else "Type here",
+    disabled=bool(pending_interrupts),
+)
+
+
+# Run this block after the user submits a message
 if user_input:
-    st.session_state["message_history"].append({"role": "user", "content": user_input})
+
+    # Save the user's message in Streamlit session state
+    st.session_state["message_history"].append({
+        "role": "user",
+        "content": user_input
+    })
+
+    # Display the user's message in the chat interface
     with st.chat_message("user"):
         st.text(user_input)
+
     stream_chat_response({"messages": [HumanMessage(content=user_input)]}, CONFIG)
+
+    # If the graph paused for human approval during streaming, rerun to show approval UI
+    if chatbot.get_state(config=CONFIG).interrupts:
+        st.rerun()
