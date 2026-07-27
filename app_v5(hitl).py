@@ -230,3 +230,25 @@ for thread_id in st.session_state["chat_threads"][::-1]:
             })
 
         # Replace the current UI history with the selected conversation
+        st.session_state["message_history"] = temp_messages
+
+        # Rerun the application to display the loaded messages
+        st.rerun()
+
+
+# ========================= Main chat interface =========================
+
+# Display all messages from the currently selected conversation
+for message in st.session_state["message_history"]:
+
+    # Create either a user chat bubble or assistant chat bubble
+    with st.chat_message(message["role"]):
+
+CONFIG = get_config(st.session_state["thread_id"])
+user_input = st.chat_input("Type here")
+
+if user_input:
+    st.session_state["message_history"].append({"role": "user", "content": user_input})
+    with st.chat_message("user"):
+        st.text(user_input)
+    stream_chat_response({"messages": [HumanMessage(content=user_input)]}, CONFIG)
