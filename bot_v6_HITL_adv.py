@@ -239,7 +239,7 @@ def get_current_weather(location: str) -> str:
         pressure = weather_data['main']["pressure"]
         description = weather_data["weather"][0]["description"]
         wind_speed = weather_data.get("wind", {}).get("speed", "N/A")
-        visibilty_meters = weather_data.get("visibilty")
+        visibilty_meters = weather_data.get("visibility")
         visibilty_km = (
             round(visibilty_meters/1000, 1)
             if visibilty_meters is not None
