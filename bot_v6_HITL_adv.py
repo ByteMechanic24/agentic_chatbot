@@ -69,6 +69,8 @@ def rag_tool(query: str) -> str:
     Args:
         query: The questions or search query used to retriver PDF content.
     """
+    if not os.path.exists("faiss_db"):
+        return "No PDF document has been uploaded yet. Please upload a PDF in the sidebar first."
     retriever = get_retriever()
     documents = retriever.invoke(query)
 
