@@ -44,3 +44,42 @@
 	newgrp docker
 
 
+### Note: Do the port mapping to this port:- 8501
+	
+# 5. Configure EC2 as self-hosted runner:
+
+    setting>actions>runner>new self hosted runner> choose os> then run command one by one
+
+
+
+
+# 6. How to add secret keys to GitHub Actions:
+
+
+REGISTRY=docker.io
+
+DOCKER_USERNAME=your-dockerhub-username
+
+DOCKER_PASSWORD=your-dockerhub-access-token
+
+IMAGE_NAME=agentic-chatbot
+
+AWS_ACCESS_KEY_ID=your-aws-access-key
+
+AWS_SECRET_ACCESS_KEY=your-aws-secret-key
+
+AWS_REGION=us-east-1
+
+GROQ_API_KEY=your-groq-api-key
+
+TAVILY_API_KEY=your-tavily-api-key
+
+OPENWEATHER_API_KEY=your-openweather-api-key
+
+LANGSMITH_TRACING=true
+
+LANGSMITH_ENDPOINT=https://api.smith.langchain.com
+
+LANGSMITH_API_KEY=your-langsmith-api-key
+
+LANGSMITH_PROJECT=agentic_chatbot
