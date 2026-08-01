@@ -135,41 +135,6 @@ if "ingested_file" not in st.session_state:
 add_thread(st.session_state["thread_id"])
 
 
-# ========================= Sidebar PDF upload =========================
-
-st.sidebar.title("Document Upload")
-uploaded_file = st.sidebar.file_uploader(
-    "Upload a PDF document",
-    type=["pdf"],
-    help="Upload a PDF to index it for RAG question answering.",
-)
-
-if uploaded_file is not None:
-    file_signature = (uploaded_file.name, uploaded_file.size)
-    if st.session_state["ingested_file"] != file_signature:
-        with st.sidebar.status(f"Indexing `{uploaded_file.name}`...", expanded=True) as status:
-            tmp_path = None
-            try:
-                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
-                    tmp_file.write(uploaded_file.getvalue())
-                    tmp_path = tmp_file.name
-                ingest_rag_document(tmp_path)
-                st.session_state["ingested_file"] = file_signature
-                status.update(label=f"Indexed `{uploaded_file.name}`", state="complete", expanded=False)
-            except Exception as exc:
-                status.update(label=f"Failed to index `{uploaded_file.name}`", state="error", expanded=True)
-                st.sidebar.error(f"Ingestion error: {exc}")
-            finally:
-                if tmp_path and os.path.exists(tmp_path):
-                    os.remove(tmp_path)
-    else:
-        st.sidebar.success(f"Active PDF: {uploaded_file.name}")
-else:
-    st.session_state["ingested_file"] = None
-
-st.sidebar.divider()
-
-
 # ========================= Sidebar threading feature =========================
 
 # Display the sidebar title
@@ -267,11 +232,41 @@ if pending_interrupts:
         st.rerun()
 
 
-# Create the chat input box (disabled while waiting for human approval)
-user_input = st.chat_input(
+# Create the chat input box with inline PDF upload (+ icon)
+submission = st.chat_input(
     "Approve or decline the pending action above..." if pending_interrupts else "Type here",
+    accept_file=True,
+    file_type=["pdf"],
     disabled=bool(pending_interrupts),
 )
+
+user_input = None
+
+if submission:
+    user_input = submission.text
+    uploaded_files = submission.files
+
+    if uploaded_files:
+        uploaded_pdf = uploaded_files[0]
+        file_signature = (uploaded_pdf.name, uploaded_pdf.size)
+        if st.session_state["ingested_file"] != file_signature:
+            tmp_path = None
+            try:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+                    tmp_file.write(uploaded_pdf.getvalue())
+                    tmp_path = tmp_file.name
+                with st.spinner(f"Processing {uploaded_pdf.name}..."):
+                    ingest_rag_document(tmp_path)
+                st.session_state["ingested_file"] = file_signature
+                st.toast(f"{uploaded_pdf.name} processed successfully.", icon="✅")
+            except Exception as exc:
+                st.error(f"PDF processing failed: {exc}")
+            finally:
+                if tmp_path and os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+
+        if not user_input:
+            user_input = f"I uploaded {uploaded_pdf.name}. Please acknowledge and summarize it."
 
 
 # Run this block after the user submits a message

@@ -314,6 +314,12 @@ def chat_node(state: ChatState):
             "Do not invent information from the uploaded document. "
             "If the user asks about a PDF but no document is available, ask them to upload a PDF. "
             "After receiving a tool result, provide a clear and helpful final answer."
+            + (
+                "\n\nNote: A PDF document is currently uploaded and indexed in `rag_tool`. "
+                "If the user asks about a person, entity, or topic that may be in the uploaded PDF, call `rag_tool` first."
+                if os.path.exists("faiss_db")
+                else ""
+            )
         )
     )
     #take the user query from the state
